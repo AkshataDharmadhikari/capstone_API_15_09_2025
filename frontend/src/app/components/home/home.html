@@ -1,0 +1,71 @@
+<div class="container">
+  <nav class="navbar">
+    <h2 class="navbar-title">SmartDocs</h2>
+    <button class="logoutbtn" (click)="logout()">Logout</button>
+  </nav>
+<!-- Hidden file input -->
+  <input #fileInput type="file" accept="application/pdf" (change)="onFileSelected($event)" multiple style="display:none" />
+
+  <div class="controls">
+    <button (click)="triggerFileInput()">Select PDF(s)</button>
+    <div *ngIf="selectedFiles && selectedFiles.length > 0" class="selected-files">
+      <p>Selected Files:</p>
+      <ul>
+        <li *ngFor="let file of selectedFiles">
+          {{ file.name }}
+        </li>
+      </ul>
+    </div>
+    <button (click)="uploadFiles()">Upload</button>
+  </div>
+
+  <p *ngIf="uploadMessage" class="message">{{ uploadMessage }}</p>
+
+  <div class="main-content" style="display: flex; gap: 20px; margin-top: 20px;">
+    <!-- Sidebar with documents -->
+    <div class="sidebar" [class.closed]="!sidebarOpen">
+      <h3>Documents</h3>
+      <ul>
+        <li *ngFor="let doc of uploadedFiles"
+            (click)="selectDocument(doc._id)"
+            [class.selected]="selectedDocumentId === doc._id">
+          {{ doc.originalName }}
+        </li>
+      </ul>
+    </div>
+  
+    <!-- Toggle button -->
+    <p class="sidebar-toggle-btn" (click)="toggleSidebar()">
+      {{ sidebarOpen ? '‹' : '›' }}
+    </p>
+
+    <!-- Chat area -->
+    <div class="chat-area" [class.expanded]="!sidebarOpen">
+      <!-- Your chat content here -->
+      <ng-container *ngIf="selectedDocumentId; else noSelection">
+        <h3>Chat for {{ selectedDocumentName || 'Unknown Document' }}</h3>
+        <div class="chat-history">
+          <div *ngFor="let chat of chatHistories[selectedDocumentId]">
+            <p><strong>You:</strong> {{ chat.question }}</p>
+            <p><strong>AI:</strong></p>
+            <div class="ai-response" [innerHTML]="sanitizeHtml(chat.answer)"></div>
+            <hr />
+          </div>
+          <p *ngIf="!chatHistories[selectedDocumentId]?.length">Ask a question!</p>
+        </div>
+        <div class="chat-input">
+          <input type="text" [(ngModel)]="question" placeholder="Ask a question" />
+          <button (click)="askQuestion()" [disabled]="loadingAnswer || !question.trim()">Ask</button>
+        </div>
+      </ng-container>
+      <ng-template #noSelection>
+        <p>Please select a document from the sidebar to start chatting.</p>
+      </ng-template>
+    </div>
+  
+  </div>
+
+        
+    </div>
+  
+
